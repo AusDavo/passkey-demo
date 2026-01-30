@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Technical Implementation - Passkey Demo</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 780px;
+    }
+    .card {
+      padding: 48px;
+    }
+    h2 {
+      color: #1a1a2e;
+      margin: 40px 0 16px 0;
+      font-size: 20px;
+      padding-top: 24px;
+      border-top: 1px solid #e5e7eb;
+    }
+    h2:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+    h3 {
+      color: #374151;
+      margin: 24px 0 12px 0;
+      font-size: 16px;
+    }
+    p, li {
+      color: #4b5563;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+    ul {
+      padding-left: 24px;
+    }
+    li {
+      margin-bottom: 8px;
+    }
+    code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #0f172a;
+    }
+    pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 16px 0;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+    .comment { color: #64748b; }
+    .keyword { color: #f472b6; }
+    .string { color: #a5f3fc; }
+    .function { color: #fbbf24; }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 24px;
+      color: #4f46e5;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+    .tech-stack {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .tech-item {
+      background: #f8fafc;
+      padding: 16px;
+      border-radius: 8px;
+      border-left: 3px solid #4f46e5;
+    }
+    .tech-item h4 {
+      margin: 0 0 4px 0;
+      color: #1a1a2e;
+      font-size: 14px;
+    }
+    .tech-item p {
+      margin: 0;
+      font-size: 13px;
+      color: #64748b;
+    }
+    .schema-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    .schema-table th, .schema-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .schema-table th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #374151;
+    }
+    .schema-table td {
+      color: #4b5563;
+    }
+    .schema-table code {
+      font-size: 13px;
+    }
+    .highlight-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 24px 0;
+    }
+    .highlight-box p {
+      margin: 0;
+      color: #166534;
+      font-size: 14px;
+    }
+    .warning-box {
+      background: #fefce8;
+      border: 1px solid #fef08a;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 24px 0;
+    }
+    .warning-box p {
+      margin: 0;
+      color: #854d0e;
+      font-size: 14px;
+    }
+    @media (max-width: 600px) {
+      .card {
+        padding: 24px;
+      }
+      pre {
+        padding: 16px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <a href="/how-it-works.html" class="back-link">&larr; Back to overview</a>
+
+      <div class="logo">
+        <div class="logo-icon">&#128736;</div>
+        <h1>Technical Implementation</h1>
+      </div>
+
+      <p>This page details the actual implementation of passkey authentication used in this demo. Everything here is production-ready and can be adapted for any Node.js application.</p>
+
+      <h2>Tech Stack</h2>
+      <div class="tech-stack">
+        <div class="tech-item">
+          <h4>SimpleWebAuthn</h4>
+          <p>Server &amp; browser libraries for WebAuthn</p>
+        </div>
+        <div class="tech-item">
+          <h4>Express.js</h4>
+          <p>Minimal Node.js web framework</p>
+        </div>
+        <div class="tech-item">
+          <h4>SQLite</h4>
+          <p>Lightweight database (swap for Postgres, etc.)</p>
+        </div>
+        <div class="tech-item">
+          <h4>express-session</h4>
+          <p>Session management for challenges</p>
+        </div>
+      </div>
+
+      <h2>Database Schema</h2>
+      <p>Only two tables are needed. Note: <strong>no password hashes</strong> — we only store public keys.</p>
+
+      <h3>Users</h3>
+      <table class="schema-table">
+        <tr><th>Column</th><th>Type</th><th>Purpose</th></tr>
+        <tr><td><code>id</code></td><td>TEXT</td><td>Primary key (UUID)</td></tr>
+        <tr><td><code>display_name</code></td><td>TEXT</td><td>User's display name</td></tr>
+        <tr><td><code>created_at</code></td><td>DATETIME</td><td>Account creation time</td></tr>
+      </table>
+
+      <h3>Credentials (Passkeys)</h3>
+      <table class="schema-table">
+        <tr><th>Column</th><th>Type</th><th>Purpose</th></tr>
+        <tr><td><code>id</code></td><td>INTEGER</td><td>Primary key</td></tr>
+        <tr><td><code>user_id</code></td><td>TEXT</td><td>Foreign key to users</td></tr>
+        <tr><td><code>credential_id</code></td><td>TEXT</td><td>Base64-encoded credential ID</td></tr>
+        <tr><td><code>public_key</code></td><td>TEXT</td><td>Base64-encoded public key</td></tr>
+        <tr><td><code>counter</code></td><td>INTEGER</td><td>Signature counter (replay protection)</td></tr>
+        <tr><td><code>name</code></td><td>TEXT</td><td>User-friendly name for the passkey</td></tr>
+        <tr><td><code>transports</code></td><td>TEXT</td><td>JSON array of supported transports</td></tr>
+      </table>
+
+      <div class="highlight-box">
+        <p><strong>Security note:</strong> Public keys are safe to store in plain text. Even if your database is compromised, attackers cannot use public keys to authenticate — they need the private key, which never leaves the user's device.</p>
+      </div>
+
+      <h2>Server Code</h2>
+
+      <h3>Dependencies</h3>
+<pre><code><span class="comment">// package.json</span>
+{
+  <span class="string">"dependencies"</span>: {
+    <span class="string">"@simplewebauthn/server"</span>: <span class="string">"^10.0.0"</span>,
+    <span class="string">"express"</span>: <span class="string">"^4.18.2"</span>,
+    <span class="string">"express-session"</span>: <span class="string">"^1.17.3"</span>,
+    <span class="string">"better-sqlite3"</span>: <span class="string">"^9.4.3"</span>
+  }
+}</code></pre>
+
+      <h3>Configuration</h3>
+<pre><code><span class="comment">// These must match your domain</span>
+<span class="keyword">const</span> rpName = <span class="string">'Your App Name'</span>;
+<span class="keyword">const</span> rpID = <span class="string">'yourdomain.com'</span>;        <span class="comment">// Domain only, no protocol</span>
+<span class="keyword">const</span> origin = <span class="string">'https://yourdomain.com'</span>; <span class="comment">// Full origin with protocol</span></code></pre>
+
+      <h3>Registration (Sign Up)</h3>
+<pre><code><span class="comment">// 1. Generate registration options</span>
+<span class="keyword">const</span> options = <span class="keyword">await</span> <span class="function">generateRegistrationOptions</span>({
+  rpName,
+  rpID,
+  userID: <span class="keyword">new</span> TextEncoder().<span class="function">encode</span>(userId),
+  userName: displayName,
+  attestationType: <span class="string">'none'</span>,
+  authenticatorSelection: {
+    residentKey: <span class="string">'required'</span>,      <span class="comment">// Enables usernameless login</span>
+    userVerification: <span class="string">'preferred'</span>,
+  },
+});
+
+<span class="comment">// Store challenge in session</span>
+req.session.challenge = options.challenge;
+
+<span class="comment">// 2. After user creates passkey, verify the response</span>
+<span class="keyword">const</span> verification = <span class="keyword">await</span> <span class="function">verifyRegistrationResponse</span>({
+  response: req.body,
+  expectedChallenge: req.session.challenge,
+  expectedOrigin: origin,
+  expectedRPID: rpID,
+});
+
+<span class="comment">// 3. Store the credential</span>
+<span class="keyword">if</span> (verification.verified) {
+  <span class="keyword">const</span> { credential } = verification.registrationInfo;
+  db.<span class="function">prepare</span>(<span class="string">`
+    INSERT INTO credentials (user_id, credential_id, public_key, counter)
+    VALUES (?, ?, ?, ?)
+  `</span>).<span class="function">run</span>(
+    userId,
+    credential.id,
+    Buffer.<span class="function">from</span>(credential.publicKey).<span class="function">toString</span>(<span class="string">'base64'</span>),
+    credential.counter
+  );
+}</code></pre>
+
+      <h3>Authentication (Sign In)</h3>
+<pre><code><span class="comment">// 1. Generate authentication options</span>
+<span class="keyword">const</span> options = <span class="keyword">await</span> <span class="function">generateAuthenticationOptions</span>({
+  rpID,
+  userVerification: <span class="string">'preferred'</span>,
+  <span class="comment">// Empty allowCredentials = accept any discoverable credential</span>
+});
+
+req.session.challenge = options.challenge;
+
+<span class="comment">// 2. After user authenticates, verify the response</span>
+<span class="keyword">const</span> credential = db.<span class="function">prepare</span>(
+  <span class="string">'SELECT * FROM credentials WHERE credential_id = ?'</span>
+).<span class="function">get</span>(req.body.id);
+
+<span class="keyword">const</span> verification = <span class="keyword">await</span> <span class="function">verifyAuthenticationResponse</span>({
+  response: req.body,
+  expectedChallenge: req.session.challenge,
+  expectedOrigin: origin,
+  expectedRPID: rpID,
+  authenticator: {
+    credentialID: Buffer.<span class="function">from</span>(credential.credential_id, <span class="string">'base64url'</span>),
+    credentialPublicKey: <span class="keyword">new</span> Uint8Array(
+      Buffer.<span class="function">from</span>(credential.public_key, <span class="string">'base64'</span>)
+    ),
+    counter: credential.counter,
+  },
+});
+
+<span class="comment">// 3. Update counter and create session</span>
+<span class="keyword">if</span> (verification.verified) {
+  db.<span class="function">prepare</span>(<span class="string">'UPDATE credentials SET counter = ? WHERE id = ?'</span>)
+    .<span class="function">run</span>(verification.authenticationInfo.newCounter, credential.id);
+  req.session.userId = credential.user_id;
+}</code></pre>
+
+      <h2>Browser Code</h2>
+
+<pre><code><span class="comment">// Load SimpleWebAuthn browser bundle</span>
+&lt;script src=<span class="string">"https://unpkg.com/@simplewebauthn/browser@10/dist/bundle/index.umd.min.js"</span>&gt;&lt;/script&gt;
+
+<span class="comment">// Registration</span>
+<span class="keyword">const</span> options = <span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">'/api/register/start'</span>, { method: <span class="string">'POST'</span> });
+<span class="keyword">const</span> credential = <span class="keyword">await</span> SimpleWebAuthnBrowser.<span class="function">startRegistration</span>(options);
+<span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">'/api/register/complete'</span>, {
+  method: <span class="string">'POST'</span>,
+  body: JSON.<span class="function">stringify</span>(credential),
+});
+
+<span class="comment">// Authentication</span>
+<span class="keyword">const</span> options = <span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">'/api/login/start'</span>, { method: <span class="string">'POST'</span> });
+<span class="keyword">const</span> credential = <span class="keyword">await</span> SimpleWebAuthnBrowser.<span class="function">startAuthentication</span>(options);
+<span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">'/api/login/complete'</span>, {
+  method: <span class="string">'POST'</span>,
+  body: JSON.<span class="function">stringify</span>(credential),
+});</code></pre>
+
+      <h2>Key Implementation Notes</h2>
+
+      <ul>
+        <li><strong>residentKey: 'required'</strong> — This makes passkeys "discoverable", enabling sign-in without typing a username. The passkey itself identifies the user.</li>
+        <li><strong>Challenge storage</strong> — Challenges must be stored server-side (session) and verified. Never trust client-provided challenges.</li>
+        <li><strong>Counter validation</strong> — The counter prevents replay attacks. Always update it after successful authentication.</li>
+        <li><strong>Base64 encoding</strong> — Credential IDs use base64url, public keys use standard base64. Be consistent.</li>
+        <li><strong>Origin validation</strong> — Must exactly match your site's origin including protocol and port.</li>
+      </ul>
+
+      <div class="warning-box">
+        <p><strong>Production considerations:</strong> For production, add rate limiting, use a production session store (Redis, etc.), implement proper CORS headers, and consider adding backup authentication methods during the transition period.</p>
+      </div>
+
+      <h2>Resources</h2>
+      <ul>
+        <li><a href="https://simplewebauthn.dev/" style="color: #4f46e5;">SimpleWebAuthn Documentation</a></li>
+        <li><a href="https://webauthn.guide/" style="color: #4f46e5;">WebAuthn Guide</a></li>
+        <li><a href="https://passkeys.dev/" style="color: #4f46e5;">Passkeys.dev</a> — Apple, Google, Microsoft resource</li>
+        <li><a href="https://fidoalliance.org/fido2/" style="color: #4f46e5;">FIDO Alliance</a> — The standard behind passkeys</li>
+      </ul>
+
+      <h2>Lines of Code</h2>
+      <p>The complete server implementation for this demo is <strong>under 250 lines</strong> including comments, session management, and all CRUD operations for passkeys. The browser code is under 100 lines.</p>
+
+      <p>Passkey auth is simpler than password auth when you account for hashing, reset flows, and email verification.</p>
+
+      <a href="/how-it-works.html" class="back-link">&larr; Back to overview</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules/
+data/
+*.db
+.env
+.DS_Store
+docker-compose.yml
+blog-draft.md

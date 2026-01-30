@@ -1,0 +1,13 @@
+services:
+  passkey-demo:
+    build: .
+    container_name: passkey-demo
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - RP_ID=localhost
+      - RP_NAME=My App
+      - ORIGIN=http://localhost:3000
+    volumes:
+      - ./data:/app/data

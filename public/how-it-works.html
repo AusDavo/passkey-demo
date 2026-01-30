@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How Passkeys Work - Acme Cloud VPS</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 680px;
+    }
+    .card {
+      padding: 48px;
+    }
+    h2 {
+      color: #1a1a2e;
+      margin: 32px 0 16px 0;
+      font-size: 20px;
+    }
+    h2:first-of-type {
+      margin-top: 0;
+    }
+    p, li {
+      color: #4b5563;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+    ul {
+      padding-left: 24px;
+    }
+    li {
+      margin-bottom: 8px;
+    }
+    .flow {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 8px;
+    }
+    .flow-num {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .flow-content h3 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      color: #1a1a2e;
+    }
+    .flow-content p {
+      margin: 0;
+      font-size: 14px;
+    }
+    .comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .comparison-col {
+      padding: 20px;
+      border-radius: 8px;
+    }
+    .comparison-col.old {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+    }
+    .comparison-col.new {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+    }
+    .comparison-col h4 {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+      color: #1a1a2e;
+    }
+    .comparison-col ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .comparison-col li {
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .highlight {
+      background: #fef3c7;
+      padding: 20px;
+      border-radius: 8px;
+      border-left: 3px solid #f59e0b;
+      margin: 24px 0;
+    }
+    .highlight p {
+      margin: 0;
+      font-size: 14px;
+      color: #92400e;
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 24px;
+      color: #4f46e5;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+    @media (max-width: 600px) {
+      .comparison {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="logo">
+        <div class="logo-icon">&#128273;</div>
+        <h1>How Passkeys Work</h1>
+      </div>
+
+      <h2>What is a passkey?</h2>
+      <p>A passkey is a cryptographic key pair stored on your device. When you sign in, your device proves it holds the private key without ever sending it over the network. No password. No shared secret. Nothing to phish.</p>
+
+      <h2>The sign-up flow</h2>
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <div class="flow-content">
+            <h3>User clicks "Create account"</h3>
+            <p>Server generates a random challenge</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <div class="flow-content">
+            <h3>Device creates a key pair</h3>
+            <p>Private key stays on device. Public key sent to server.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <div class="flow-content">
+            <h3>Server stores public key</h3>
+            <p>Account created. User is signed in. Done.</p>
+          </div>
+        </div>
+      </div>
+
+      <h2>The sign-in flow</h2>
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <div class="flow-content">
+            <h3>User clicks "Sign in"</h3>
+            <p>Server sends a random challenge</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <div class="flow-content">
+            <h3>Device signs the challenge</h3>
+            <p>User confirms with Face ID, fingerprint, or PIN</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <div class="flow-content">
+            <h3>Server verifies signature</h3>
+            <p>Matches the stored public key. User is in.</p>
+          </div>
+        </div>
+      </div>
+
+      <h2>Passwords vs Passkeys</h2>
+      <div class="comparison">
+        <div class="comparison-col old">
+          <h4>Passwords</h4>
+          <ul>
+            <li>Can be phished</li>
+            <li>Can be reused across sites</li>
+            <li>Require password reset flows</li>
+            <li>Need secure storage (hashing)</li>
+            <li>Users forget them</li>
+          </ul>
+        </div>
+        <div class="comparison-col new">
+          <h4>Passkeys</h4>
+          <ul>
+            <li>Phishing-resistant by design</li>
+            <li>Unique per site automatically</li>
+            <li>No reset flow needed</li>
+            <li>Only public keys stored</li>
+            <li>Nothing to remember</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>Why this matters for VPS providers</h2>
+      <ul>
+        <li><strong>Fewer support tickets</strong> — no more "I forgot my password"</li>
+        <li><strong>Better security posture</strong> — account takeovers become much harder</li>
+        <li><strong>Reduced liability</strong> — no password database to breach</li>
+        <li><strong>Competitive edge</strong> — "Australia's first passkey-native VPS"</li>
+        <li><strong>Future-proof</strong> — NIST and industry moving this direction</li>
+      </ul>
+
+      <div class="highlight">
+        <p><strong>The bottom line:</strong> Passkeys eliminate the entire class of credential-based attacks while making login faster and easier for users. It's better security with less friction.</p>
+      </div>
+
+      <h2>Implementation</h2>
+      <p>This demo is built with:</p>
+      <ul>
+        <li><strong>Node.js</strong> + Express backend</li>
+        <li><strong>SimpleWebAuthn</strong> — the most popular WebAuthn library</li>
+        <li><strong>~200 lines of server code</strong> for complete auth</li>
+        <li><strong>No passwords stored</strong> — only public keys</li>
+        <li><strong>Standards-based</strong> — WebAuthn/FIDO2, supported by all major browsers</li>
+      </ul>
+      <p style="margin-top: 16px;">
+        <a href="/implementation.html" style="color: #4f46e5; text-decoration: none; font-weight: 500;">See the full technical breakdown &rarr;</a>
+      </p>
+
+      <a href="/" class="back-link">&larr; Back to demo</a>
+    </div>
+  </div>
+</body>
+</html>

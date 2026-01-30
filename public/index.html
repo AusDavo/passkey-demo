@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acme Cloud VPS - Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Login/Register View -->
+    <div id="auth-view" class="card">
+      <div class="logo">
+        <div class="logo-icon">&#9729;</div>
+        <h1>Acme Cloud VPS</h1>
+      </div>
+
+      <button id="login-btn" class="btn btn-primary">
+        <span class="passkey-icon">&#128273;</span>
+        Sign in with Passkey
+      </button>
+
+      <div class="divider">
+        <span>new here?</span>
+      </div>
+
+      <button id="register-btn" class="btn btn-secondary">
+        Create account with Passkey
+      </button>
+
+      <div id="error-msg" class="error hidden"></div>
+      <div id="success-msg" class="success hidden"></div>
+
+      <div class="demo-notice">
+        <strong>Demo:</strong> No passwords. No email. No friction. Your passkey is your identity.
+        <br><br>
+        <a href="/how-it-works.html" style="color: #4f46e5; text-decoration: none; font-weight: 500;">How does this work? &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Dashboard View -->
+    <div id="dashboard-view" class="card hidden">
+      <div class="logo">
+        <div class="logo-icon">&#9729;</div>
+        <h1>Acme Cloud VPS</h1>
+      </div>
+
+      <div class="dashboard-header">
+        <h2>Welcome back!</h2>
+        <p id="user-email"></p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value">3</div>
+          <div class="stat-label">Active Servers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">99.9%</div>
+          <div class="stat-label">Uptime</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">$24.50</div>
+          <div class="stat-label">Current Balance</div>
+        </div>
+      </div>
+
+      <div class="server-list">
+        <h3>Your Servers</h3>
+        <div class="server-item">
+          <span class="status-dot online"></span>
+          <span class="server-name">web-prod-01</span>
+          <span class="server-spec">4 vCPU, 8GB RAM, Sydney</span>
+        </div>
+        <div class="server-item">
+          <span class="status-dot online"></span>
+          <span class="server-name">db-prod-01</span>
+          <span class="server-spec">2 vCPU, 4GB RAM, Brisbane</span>
+        </div>
+        <div class="server-item">
+          <span class="status-dot offline"></span>
+          <span class="server-name">dev-sandbox</span>
+          <span class="server-spec">1 vCPU, 1GB RAM, Melbourne</span>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 12px;">
+        <a href="/settings.html" class="btn btn-secondary" style="flex: 1; text-decoration: none; text-align: center;">Settings</a>
+        <button id="logout-btn" class="btn btn-secondary" style="flex: 1;">Sign out</button>
+      </div>
+
+      <div class="demo-notice">
+        <strong>Note:</strong> Zero friction sign-up and sign-in. No forms. Just your passkey.
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/@simplewebauthn/browser@10/dist/bundle/index.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "passkey-demo",
+  "version": "1.0.0",
+  "description": "Passkey authentication demo for VPS provider pitch",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^10.0.0",
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "better-sqlite3": "^9.4.3"
+  }
+}

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - Acme Cloud VPS</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .settings-section {
+      margin-bottom: 32px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .settings-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .settings-section h3 {
+      font-size: 16px;
+      color: #1a1a2e;
+      margin-bottom: 16px;
+    }
+    .passkey-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .passkey-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-radius: 8px;
+      gap: 12px;
+    }
+    .passkey-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+    .passkey-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .passkey-details {
+      min-width: 0;
+      flex: 1;
+    }
+    .passkey-name {
+      font-weight: 500;
+      color: #1a1a2e;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .passkey-name:hover {
+      color: #4f46e5;
+    }
+    .passkey-name .edit-icon {
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .passkey-name:hover .edit-icon {
+      opacity: 1;
+    }
+    .passkey-date {
+      font-size: 13px;
+      color: #64748b;
+    }
+    .passkey-actions {
+      flex-shrink: 0;
+    }
+    .btn-small {
+      padding: 8px 16px;
+      font-size: 14px;
+    }
+    .btn-danger {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+    .danger-zone {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .danger-zone p {
+      color: #991b1b;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 24px;
+      color: #4f46e5;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+    #message {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    #message.success {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #16a34a;
+    }
+    #message.error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+    }
+    #message.hidden {
+      display: none;
+    }
+
+    /* Modal styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal-overlay.hidden {
+      display: none;
+    }
+    .modal {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    .modal h3 {
+      margin: 0 0 16px 0;
+      color: #1a1a2e;
+    }
+    .modal input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      margin-bottom: 16px;
+      box-sizing: border-box;
+    }
+    .modal input:focus {
+      outline: none;
+      border-color: #4f46e5;
+    }
+    .modal-buttons {
+      display: flex;
+      gap: 12px;
+    }
+    .modal-buttons button {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <a href="/" class="back-link">&larr; Back to dashboard</a>
+
+      <div class="logo">
+        <div class="logo-icon">&#9881;</div>
+        <h1>Settings</h1>
+      </div>
+
+      <div id="message" class="hidden"></div>
+
+      <div class="settings-section">
+        <h3>Your Passkeys</h3>
+        <div id="passkey-list" class="passkey-list">
+          <p style="color: #64748b; font-size: 14px;">Loading...</p>
+        </div>
+        <button id="add-passkey-btn" class="btn btn-secondary btn-small">
+          + Add another passkey
+        </button>
+      </div>
+
+      <div class="settings-section">
+        <h3>Danger Zone</h3>
+        <div class="danger-zone">
+          <p>Deleting your account will permanently remove all your data, including all passkeys. This cannot be undone.</p>
+          <button id="delete-account-btn" class="btn btn-danger btn-small">
+            Delete my account
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Passkey Modal -->
+  <div id="add-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <h3>Name your passkey</h3>
+      <input type="text" id="add-passkey-name" placeholder="e.g., MacBook Pro, iPhone, YubiKey" maxlength="50">
+      <div class="modal-buttons">
+        <button class="btn btn-secondary btn-small" onclick="closeAddModal()">Cancel</button>
+        <button class="btn btn-primary btn-small" onclick="confirmAddPasskey()">Create passkey</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Modal -->
+  <div id="rename-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <h3>Rename passkey</h3>
+      <input type="text" id="rename-passkey-name" placeholder="Enter new name" maxlength="50">
+      <input type="hidden" id="rename-passkey-id">
+      <div class="modal-buttons">
+        <button class="btn btn-secondary btn-small" onclick="closeRenameModal()">Cancel</button>
+        <button class="btn btn-primary btn-small" onclick="confirmRename()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/@simplewebauthn/browser@10/dist/bundle/index.umd.min.js"></script>
+  <script>
+    const { startRegistration } = SimpleWebAuthnBrowser;
+
+    const passkeyList = document.getElementById('passkey-list');
+    const addPasskeyBtn = document.getElementById('add-passkey-btn');
+    const deleteAccountBtn = document.getElementById('delete-account-btn');
+    const message = document.getElementById('message');
+
+    const addModal = document.getElementById('add-modal');
+    const addPasskeyNameInput = document.getElementById('add-passkey-name');
+
+    const renameModal = document.getElementById('rename-modal');
+    const renamePasskeyNameInput = document.getElementById('rename-passkey-name');
+    const renamePasskeyIdInput = document.getElementById('rename-passkey-id');
+
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = type;
+    }
+
+    function hideMessage() {
+      message.className = 'hidden';
+    }
+
+    function formatDate(dateStr) {
+      return new Date(dateStr).toLocaleDateString('en-AU', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    async function loadPasskeys() {
+      try {
+        const res = await fetch('/api/passkeys');
+        if (!res.ok) {
+          window.location.href = '/';
+          return;
+        }
+
+        const data = await res.json();
+
+        if (data.passkeys.length === 0) {
+          passkeyList.innerHTML = '<p style="color: #64748b; font-size: 14px;">No passkeys found.</p>';
+          return;
+        }
+
+        passkeyList.innerHTML = data.passkeys.map((pk) => `
+          <div class="passkey-item">
+            <div class="passkey-info">
+              <span class="passkey-icon">&#128273;</span>
+              <div class="passkey-details">
+                <div class="passkey-name" onclick="openRenameModal(${pk.id}, '${escapeHtml(pk.name || '')}')">
+                  ${escapeHtml(pk.name) || '<em style="color: #94a3b8;">Unnamed passkey</em>'}
+                  <span class="edit-icon">&#9998;</span>
+                </div>
+                <div class="passkey-date">Added ${formatDate(pk.created_at)}</div>
+              </div>
+            </div>
+            <div class="passkey-actions">
+              ${data.canDelete
+                ? `<button class="btn btn-danger btn-small" onclick="removePasskey(${pk.id})">Remove</button>`
+                : '<span style="font-size: 12px; color: #64748b;">Only passkey</span>'}
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        console.error(e);
+        passkeyList.innerHTML = '<p style="color: #dc2626; font-size: 14px;">Failed to load passkeys.</p>';
+      }
+    }
+
+    // Add passkey flow
+    function openAddModal() {
+      addPasskeyNameInput.value = '';
+      addModal.classList.remove('hidden');
+      addPasskeyNameInput.focus();
+    }
+
+    function closeAddModal() {
+      addModal.classList.add('hidden');
+    }
+
+    async function confirmAddPasskey() {
+      const name = addPasskeyNameInput.value.trim();
+      if (!name) {
+        addPasskeyNameInput.focus();
+        return;
+      }
+
+      closeAddModal();
+      hideMessage();
+      addPasskeyBtn.disabled = true;
+      addPasskeyBtn.textContent = 'Creating...';
+
+      try {
+        const optionsRes = await fetch('/api/passkeys/add/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name }),
+        });
+        if (!optionsRes.ok) {
+          const err = await optionsRes.json();
+          throw new Error(err.error || 'Failed to start');
+        }
+
+        const options = await optionsRes.json();
+        const credential = await startRegistration(options);
+
+        const verifyRes = await fetch('/api/passkeys/add/complete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(credential),
+        });
+
+        if (!verifyRes.ok) throw new Error('Failed to verify');
+
+        showMessage(`Passkey "${name}" added successfully!`, 'success');
+        loadPasskeys();
+      } catch (e) {
+        console.error(e);
+        if (e.name === 'NotAllowedError') {
+          showMessage('Passkey creation cancelled.', 'error');
+        } else {
+          showMessage('Failed to add passkey.', 'error');
+        }
+      } finally {
+        addPasskeyBtn.disabled = false;
+        addPasskeyBtn.textContent = '+ Add another passkey';
+      }
+    }
+
+    // Rename passkey flow
+    function openRenameModal(id, currentName) {
+      renamePasskeyIdInput.value = id;
+      renamePasskeyNameInput.value = currentName;
+      renameModal.classList.remove('hidden');
+      renamePasskeyNameInput.focus();
+      renamePasskeyNameInput.select();
+    }
+
+    function closeRenameModal() {
+      renameModal.classList.add('hidden');
+    }
+
+    async function confirmRename() {
+      const id = renamePasskeyIdInput.value;
+      const name = renamePasskeyNameInput.value.trim();
+
+      if (!name) {
+        renamePasskeyNameInput.focus();
+        return;
+      }
+
+      closeRenameModal();
+      hideMessage();
+
+      try {
+        const res = await fetch(`/api/passkeys/${id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name }),
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error || 'Failed to rename');
+        }
+
+        showMessage('Passkey renamed.', 'success');
+        loadPasskeys();
+      } catch (e) {
+        showMessage(e.message, 'error');
+      }
+    }
+
+    async function removePasskey(id) {
+      if (!confirm('Remove this passkey? You will no longer be able to sign in with it.')) {
+        return;
+      }
+
+      hideMessage();
+
+      try {
+        const res = await fetch(`/api/passkeys/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to remove');
+        }
+
+        showMessage('Passkey removed.', 'success');
+        loadPasskeys();
+      } catch (e) {
+        showMessage(e.message, 'error');
+      }
+    }
+
+    async function deleteAccount() {
+      if (!confirm('Are you sure you want to delete your account? This cannot be undone.')) {
+        return;
+      }
+
+      if (!confirm('Really delete? All your data will be permanently removed.')) {
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/account', { method: 'DELETE' });
+        if (res.ok) {
+          window.location.href = '/';
+        } else {
+          throw new Error('Failed to delete account');
+        }
+      } catch (e) {
+        showMessage('Failed to delete account.', 'error');
+      }
+    }
+
+    // Event listeners
+    addPasskeyBtn.addEventListener('click', openAddModal);
+    deleteAccountBtn.addEventListener('click', deleteAccount);
+
+    // Enter key support for modals
+    addPasskeyNameInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') confirmAddPasskey();
+    });
+    renamePasskeyNameInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') confirmRename();
+    });
+
+    // Close modals on overlay click
+    addModal.addEventListener('click', (e) => {
+      if (e.target === addModal) closeAddModal();
+    });
+    renameModal.addEventListener('click', (e) => {
+      if (e.target === renameModal) closeRenameModal();
+    });
+
+    // Check auth and load passkeys
+    fetch('/api/me').then(res => res.json()).then(data => {
+      if (!data.loggedIn) {
+        window.location.href = '/';
+      } else {
+        loadPasskeys();
+      }
+    });
+  </script>
+</body>
+</html>
